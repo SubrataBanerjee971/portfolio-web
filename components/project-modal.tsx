@@ -8,7 +8,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { ExternalLink, Github, CheckCircle2, Clock, User } from "lucide-react"
-import type { Project } from "@/lib/projects-data"
+import type { Project } from "@/lib/data"
+import { ProjectPreview } from "./project-preview"
 
 interface ProjectModalProps {
   project: Project | null
@@ -21,46 +22,59 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-card border-border">
+      <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto rounded-[28px] border border-black/10 bg-white/95 p-6 sm:p-8 text-ink shadow-editorial backdrop-blur-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl text-heading">{project.title}</DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <div className="mb-2 inline-flex w-fit items-center gap-2 rounded-full border border-black/[0.08] bg-[#f7fee7] px-3 py-1 text-[11px] font-medium text-[#3f6212]">
+            {project.category}
+          </div>
+          <DialogTitle className="text-2xl font-semibold tracking-tight text-ink">
+            {project.title}
+          </DialogTitle>
+          <DialogDescription className="text-sm text-neutral-500">
             {project.shortDescription}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-6 mt-2">
+        <div className="mt-3 flex flex-col gap-6">
+          {/* Preview Frame */}
+          <div className="h-[200px] overflow-hidden rounded-2xl border border-black/[0.06] bg-neutral-50 p-2.5">
+            <ProjectPreview variant={project.previewVariant} />
+          </div>
+
           {/* Meta info */}
-          <div className="flex flex-wrap gap-4 text-sm">
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <User className="h-4 w-4 text-primary" />
+          <div className="flex flex-wrap gap-4 text-xs font-medium text-neutral-600">
+            <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5">
+              <User className="h-3.5 w-3.5 text-[#65a30d]" />
               <span>{project.role}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Clock className="h-4 w-4 text-primary" />
+            <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5">
+              <Clock className="h-3.5 w-3.5 text-[#65a30d]" />
               <span>{project.duration}</span>
             </div>
           </div>
 
           {/* Full description */}
           <div>
-            <h4 className="text-sm font-semibold text-heading mb-2 uppercase tracking-wider">
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
               Overview
             </h4>
-            <p className="text-foreground leading-relaxed text-sm">
+            <p className="text-sm leading-relaxed text-neutral-700">
               {project.fullDescription}
             </p>
           </div>
 
           {/* Highlights */}
           <div>
-            <h4 className="text-sm font-semibold text-heading mb-3 uppercase tracking-wider">
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
               Key Highlights
             </h4>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {project.highlights.map((highlight) => (
-                <li key={highlight} className="flex items-start gap-2 text-sm text-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                <li
+                  key={highlight}
+                  className="flex items-start gap-2.5 text-sm text-neutral-700"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#65a30d]" />
                   <span>{highlight}</span>
                 </li>
               ))}
@@ -69,14 +83,14 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
 
           {/* Technologies */}
           <div>
-            <h4 className="text-sm font-semibold text-heading mb-3 uppercase tracking-wider">
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
               Technologies
             </h4>
             <div className="flex flex-wrap gap-2">
               {project.technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="text-xs font-mono px-2.5 py-1 rounded-full bg-secondary text-primary"
+                  className="rounded-full border border-black/[0.07] bg-neutral-50 px-3 py-1 text-xs font-medium text-ink"
                 >
                   {tech}
                 </span>
@@ -85,30 +99,32 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
           </div>
 
           {/* Links */}
-          <div className="flex items-center gap-3 pt-2 border-t border-border">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-              >
-                <ExternalLink className="h-4 w-4" />
-                Live Demo
-              </a>
-            )}
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Github className="h-4 w-4" />
-                Source Code
-              </a>
-            )}
-          </div>
+          {(project.liveUrl || project.repoUrl) && (
+            <div className="flex flex-wrap items-center gap-3 border-t border-black/[0.06] pt-4">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-white transition-transform hover:scale-[1.02]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Live Demo
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Source Code
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

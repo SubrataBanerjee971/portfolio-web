@@ -1,10 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Layers, ArrowUpRight } from "lucide-react"
+import { motion } from "framer-motion"
+import { ArrowUpRight } from "lucide-react"
 import { projects, type Project } from "@/lib/data"
 import { ProjectModal } from "./project-modal"
-import { motion, Variants } from "framer-motion"
+import { ProjectPreview } from "./project-preview"
+import { EASE_PREMIUM, SPRING_TACTILE } from "./motion-primitives"
 
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -15,79 +17,86 @@ export function ProjectsSection() {
     setModalOpen(true)
   }
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  }
-
-  const itemVariants: Variants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
-  }
-
   return (
-    <section id="projects" className="py-24 px-6">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: false, amount: 0.2 }}
-        className="mx-auto max-w-5xl"
-      >
-        <motion.div variants={itemVariants} className="flex items-center gap-3 mb-12">
-          <Layers className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-bold text-heading">Projects</h2>
-          <div className="flex-1 h-px bg-border ml-4" />
+    <section id="projects" className="relative overflow-hidden bg-white py-20 md:py-28">
+      {/* Soft lime ambient glow on right side matching reference */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#b8ff3b]/20 blur-[110px]"
+      />
+
+      <div className="relative mx-auto max-w-5xl px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: EASE_PREMIUM }}
+          className="mb-14 text-center"
+        >
+          <span className="font-roxaine italic text-sm text-neutral-500 md:text-base">
+            / Best Projects
+          </span>
+          <h2 className="mt-1 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Selected Works
+          </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          {projects.map((project) => (
+        {/* 2x2 Showcase Grid */}
+        <div className="grid gap-7 md:grid-cols-2">
+          {projects.map((project, idx) => (
             <motion.button
               key={project.id}
-              variants={itemVariants}
+              type="button"
               onClick={() => handleProjectClick(project)}
-              className="group text-left p-6 rounded-lg bg-card/50 border border-transparent hover:border-primary/30 hover:bg-card transition-all duration-200 cursor-pointer"
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: 0.65,
+                delay: idx * 0.08,
+                ease: EASE_PREMIUM,
+              }}
+              whileHover={{ y: -6, transition: SPRING_TACTILE }}
+              className="group flex flex-col text-left cursor-pointer focus:outline-none"
             >
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <h3 className="text-lg font-semibold text-heading group-hover:text-primary transition-colors">
-                  {project.title}
-                </h3>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+              {/* Tactile Rounded Screenshot Frame */}
+              <div className="relative w-full overflow-hidden rounded-[22px] border border-black/[0.07] bg-neutral-50/90 p-3 shadow-editorial transition-all duration-300 group-hover:border-[#a3e635]/70 group-hover:shadow-editorial-hover">
+                <div className="h-[220px] w-full overflow-hidden rounded-xl transition-transform duration-500 ease-out group-hover:scale-[1.02]">
+                  <ProjectPreview variant={project.previewVariant} />
+                </div>
+
+                {/* Hover View Details Chip */}
+                <div className="pointer-events-none absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white/95 text-ink opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100 group-hover:scale-105">
+                  <ArrowUpRight className="h-4 w-4" />
+                </div>
               </div>
-              <p className="text-sm text-foreground leading-relaxed mb-4">
-                {project.shortDescription}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.slice(0, 4).map((tech) => (
-                  <span
-                    key={tech}
-                    className="text-xs font-mono px-2 py-0.5 rounded-full bg-secondary text-primary"
-                  >
-                    {tech}
-                  </span>
-                ))}
-                {project.technologies.length > 4 && (
-                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
-                    +{project.technologies.length - 4}
-                  </span>
-                )}
+
+              {/* Clean Footer Meta Row below card matching reference */}
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                <div>
+                  <h3 className="text-base font-semibold tracking-tight text-ink transition-colors group-hover:text-[#4d7c0f]">
+                    {project.title}
+                  </h3>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">
+                    {project.shortDescription}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {project.technologies.slice(0, 2).map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-full border border-black/[0.08] bg-white px-2.5 py-0.5 text-[10px] font-medium text-neutral-600 shadow-2xs"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
             </motion.button>
           ))}
         </div>
-      </motion.div>
+      </div>
 
       <ProjectModal
         project={selectedProject}

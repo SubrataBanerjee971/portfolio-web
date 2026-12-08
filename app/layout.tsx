@@ -1,32 +1,32 @@
 import type { Metadata, Viewport } from 'next'
-import { Poppins, JetBrains_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 
 import './globals.css'
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-poppins',
-})
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-})
-
 const roxaine = localFont({
-  src: '../public/fonts/RoxaineSerif_PERSONAL_USE_ONLY.otf',
+  src: [
+    {
+      path: '../public/fonts/RoxaineSerif_PERSONAL_USE_ONLY.otf',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../public/fonts/RoxaineSerifItalic_PERSONAL_USE_ONLY.otf',
+      weight: '400',
+      style: 'italic',
+    },
+  ],
   variable: '--font-roxaine',
 })
 
 export const metadata: Metadata = {
-  title: 'Subrata Banerjee | Portfolio',
+  title: 'Subrata Banerjee — Full-Stack Software Developer',
   description:
-    'Personal portfolio showcasing my projects, education, and work experience as a full stack developer.',
+    'Portfolio of Subrata Banerjee — MERN Stack & Next.js Developer, MCA @ MSIT, Software Developer building scalable, intuitive digital products.',
 }
 
 export const viewport: Viewport = {
-  themeColor: '#111827',
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({
@@ -35,8 +35,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${jetbrainsMono.variable} ${roxaine.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="en" className={roxaine.variable}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        />
+      </head>
+      <body className="font-sans antialiased bg-background text-foreground">
+        {children}
+      </body>
     </html>
   )
 }

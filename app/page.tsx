@@ -1,25 +1,27 @@
 import { Navbar } from "@/components/navbar"
+import { ScrollProgressBar } from "@/components/motion-primitives"
 import { HeroSection } from "@/components/hero-section"
-import { EducationSection } from "@/components/education-section"
+import { ShowcaseBento } from "@/components/showcase-bento"
+import { StatementSection } from "@/components/statement-section"
+import { ProcessSection } from "@/components/process-section"
 import { ProjectsSection } from "@/components/projects-section"
-import { ExperienceSection } from "@/components/experience-section"
-import { SkillsSection } from "@/components/skills-section"
-import { CertificationsSection } from "@/components/certifications-section"
+import { CredentialsSection } from "@/components/credentials-section"
 import { Footer } from "@/components/footer"
 
 export default function Page() {
   return (
-    <>
+    <div className="min-h-screen bg-white text-ink">
+      <ScrollProgressBar />
       <Navbar />
       <main>
         <HeroSection />
-        <EducationSection />
-        <SkillsSection />
-        <CertificationsSection />
+        <ShowcaseBento />
+        <StatementSection />
+        <ProcessSection />
         <ProjectsSection />
-        <ExperienceSection />
+        <CredentialsSection />
       </main>
       <Footer />
-    </>
+    </div>
   )
 }
